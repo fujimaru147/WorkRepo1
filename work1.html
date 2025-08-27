@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>じゃんけんゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            gap: 20px;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 120px;
+        }
+
+        .choice-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .game-area {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+
+        .players {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .player {
+            text-align: center;
+            flex: 1;
+        }
+
+        .player-choice {
+            font-size: 4rem;
+            margin: 10px 0;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vs {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 20px;
+        }
+
+        .result {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 480px) {
+            .choices {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .choice-btn {
+                max-width: 200px;
+                margin: 5px 0;
+            }
+            
+            .players {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .vs {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 じゃんけんゲーム</h1>
+        
+        <div class="choices">
+            <button class="choice-btn" onclick="playGame('rock')">✊</button>
+            <button class="choice-btn" onclick="playGame('paper')">✋</button>
+            <button class="choice-btn" onclick="playGame('scissors')">✌️</button>
+        </div>
+        
+        <div class="game-area">
+            <div class="players">
+                <div class="player">
+                    <div>あなた</div>
+                    <div class="player-choice" id="playerChoice">❓</div>
+                </div>
+                <div class="vs">VS</div>
+                <div class="player">
+                    <div>コンピューター</div>
+                    <div class="player-choice" id="computerChoice">❓</div>
+                </div>
+            </div>
+            
+            <div class="result" id="result">手を選んでください！</div>
+        </div>
+        
+        <div class="score">
+            <div class="score-item">
+                勝利: <span id="wins">0</span>
+            </div>
+            <div class="score-item">
+                引き分け: <span id="draws">0</span>
+            </div>
+            <div class="score-item">
+                敗北: <span id="losses">0</span>
+            </div>
+        </div>
+        
+        <button class="reset-btn" onclick="resetGame()">スコアリセット</button>
+    </div>
+
+    <script>
+        let wins = 0;
+        let draws = 0;
+        let losses = 0;
+
+        const choices = {
+            rock: { emoji: '✊', name: 'グー' },
+            paper: { emoji: '✋', name: 'パー' },
+            scissors: { emoji: '✌️', name: 'チョキ' }
+        };
+
+        function getComputerChoice() {
+            const choiceArray = ['rock', 'paper', 'scissors'];
+            const randomIndex = Math.floor(Math.random() * 3);
+            return choiceArray[randomIndex];
+        }
+
+        function determineWinner(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return 'draw';
+            }
+            
+            if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                return 'win';
+            }
+            
+            return 'lose';
+        }
+
+        function playGame(playerChoice) {
+            const computerChoice = getComputerChoice();
+            const result = determineWinner(playerChoice, computerChoice);
+            
+            // 選択を表示
+            document.getElementById('playerChoice').textContent = choices[playerChoice].emoji;
+            document.getElementById('computerChoice').textContent = choices[computerChoice].emoji;
+            
+            // 結果を表示
+            let resultText = '';
+            let resultColor = '';
+            
+            switch (result) {
+                case 'win':
+                    wins++;
+                    resultText = `🎉 あなたの勝ち！ ${choices[playerChoice].name} vs ${choices[computerChoice].name}`;
+                    resultColor = '#4CAF50';
+                    break;
+                case 'lose':
+                    losses++;
+                    resultText = `😢 あなたの負け... ${choices[playerChoice].name} vs ${choices[computerChoice].name}`;
+                    resultColor = '#f44336';
+                    break;
+                case 'draw':
+                    draws++;
+                    resultText = `🤝 引き分け！ ${choices[playerChoice].name} vs ${choices[computerChoice].name}`;
+                    resultColor = '#FF9800';
+                    break;
+            }
+            
+            const resultElement = document.getElementById('result');
+            resultElement.textContent = resultText;
+            resultElement.style.color = resultColor;
+            
+            // スコアを更新
+            updateScore();
+        }
+
+        function updateScore() {
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('draws').textContent = draws;
+            document.getElementById('losses').textContent = losses;
+        }
+
+        function resetGame() {
+            wins = 0;
+            draws = 0;
+            losses = 0;
+            
+            document.getElementById('playerChoice').textContent = '❓';
+            document.getElementById('computerChoice').textContent = '❓';
+            document.getElementById('result').textContent = '手を選んでください！';
+            document.getElementById('result').style.color = 'white';
+            
+            updateScore();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975aab51725de387',t:'MTc1NjI4ODI3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
